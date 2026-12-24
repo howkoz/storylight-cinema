@@ -3,6 +3,8 @@ const icon=(body,solid=false)=>'<svg aria-hidden="true" viewBox="0 0 24 24" clas
 const triangle=icon('<path d="M6 3.8Q6 2 7.6 3L21 11Q22.4 12 21 13L7.6 21Q6 22 6 20Z"/>',true);
 const link=icon('<path d="M9 15l6-6M8 10l-2 2a5 5 0 007 7l2-2M16 14l2-2a5 5 0 00-7-7l-2 2"/>');
 const closeIcon=icon('<path d="M6 6l12 12M6 18L18 6"/>');
+const spotlight=['my-first-snowflake','first-snow'].map(key=>films.find(f=>f.id===key)).filter(Boolean);
+spotlight.push(...films.filter(f=>!spotlight.includes(f)));
 let current=0,playing=null,notice;
 const filmUrl=f=>'films/'+f.id+'.mp4'+(f.version?'?v='+encodeURIComponent(f.version):'');
 const poster=f=>'films/'+f.id+'.jpg';
@@ -17,21 +19,21 @@ for(const d of document.querySelectorAll('dialog')){
 }
 films.forEach((f,i)=>{
  let bg=document.createElement('div');bg.className='sky';bg.setAttribute('aria-hidden','true');bg.innerHTML='<img src="'+poster(f)+'" alt="" style="transform:scaleX('+(f.flip?-1:1)+')">';stage.append(bg);
- let tile=document.createElement('button');tile.className='tile';tile.innerHTML='<span class="art"><img src="films/'+f.card+'" alt=""><span class="circle">'+triangle+'</span><time>'+duration(f)+'</time></span><h3>'+f.title+'</h3><small>Howard &amp; '+f.creator+'</small>';if(f.soon){tile.querySelector('time').textContent='Coming soon';tile.querySelector('.circle').remove();tile.onclick=()=>{feature(i);stage.scrollIntoView()}}else tile.onclick=()=>openFilm(i);$('.grid').append(tile);
+ let tile=document.createElement('button');tile.className='tile';tile.innerHTML='<span class="art"><img src="films/'+f.card+'" alt=""><span class="circle">'+triangle+'</span><time>'+duration(f)+'</time></span><h3>'+f.title+'</h3><small>Howard &amp; '+f.creator+'</small>';if(f.soon){tile.querySelector('time').textContent='Coming soon';tile.querySelector('.circle').remove();tile.onclick=()=>{feature(spotlight.indexOf(f));stage.scrollIntoView()}}else tile.onclick=()=>openFilm(i);$('.grid').append(tile);
 });
 $('#count').textContent=films.length+' animated '+(films.length===1?'short':'shorts');
 function feature(i){
- current=(i+films.length)%films.length;const f=films[current];
+ const n=spotlight.length,pos=(i+n)%n;const f=spotlight[pos];current=films.indexOf(f);
  document.querySelectorAll('.sky').forEach((bg,j)=>bg.classList.toggle('active',current===j));
  $('h1').innerHTML=f.title.replace(/ ([^ ]+)$/,' <i>$1</i>');
  $('#watch').innerHTML=f.soon?'Coming soon':triangle+'Watch film';$('#watch').disabled=!!f.soon;$('#copy').hidden=!!f.soon;$('#copy').style.display=f.soon?'none':'grid';$('.meta').innerHTML='<b>3D Animation</b><em></em>'+(f.soon?'Coming soon':duration(f))+'<em></em>'+f.year+'<em></em>'+f.creator;
  $('#desc').textContent=f.summary;
- const bar=$('.number');bar.innerHTML='<span>'+pad(current+1)+'</span>';
- films.forEach((a,j)=>{const b=document.createElement('button');b.className='index'+(current===j?' active':'');b.setAttribute('aria-label','Feature '+a.title);b.onclick=()=>feature(j);bar.append(b)});
+ const bar=$('.number');bar.innerHTML='<span>'+pad(pos+1)+'</span>';
+ spotlight.forEach((a,j)=>{const b=document.createElement('button');b.className='index'+(pos===j?' active':'');b.setAttribute('aria-label','Feature '+a.title);b.onclick=()=>feature(j);bar.append(b)});
  bar.insertAdjacentHTML('beforeend','<span>'+pad(films.length)+'</span>');
  $('.controls').style.display=films.length>1?'flex':'none';
 }
-$('#prev').onclick=()=>feature(current-1);$('#next').onclick=()=>feature(current+1);
+$('#prev').onclick=()=>feature(spotlight.indexOf(films[current])-1);$('#next').onclick=()=>feature(spotlight.indexOf(films[current])+1);
 function openFilm(i,shared=false){
  const f=films[i];if(f.soon)return;playing=i;$('#title').textContent=f.title;$('.fallback').hidden=true;$('#copied').textContent='';
  if(!shared)history.pushState({film:true},'',id(f));
@@ -42,9 +44,9 @@ video.onerror=()=>{if(playing!==null&&video.hasAttribute('src'))$('.fallback').h
 dialog.onclose=()=>{video.pause();video.removeAttribute('src');video.load();playing=null;
  if(location.hash.startsWith('#watch/')){if(history.state?.film)history.back();else history.replaceState(null,'',location.pathname+location.search)}
 };
-function route(){const i=films.findIndex(f=>location.hash===id(f));if(i>=0){feature(i);if(playing!==i)openFilm(i,true)}else if(dialog.open)dialog.close()}
+function route(){const i=films.findIndex(f=>location.hash===id(f));if(i>=0){feature(spotlight.indexOf(films[i]));if(playing!==i)openFilm(i,true)}else if(dialog.open)dialog.close()}
 addEventListener('popstate',route);
-document.addEventListener('keydown',e=>{if($('dialog[open]')||e.altKey||e.ctrlKey||e.metaKey)return;if(e.key==='ArrowLeft')feature(current-1);if(e.key==='ArrowRight')feature(current+1)});
+document.addEventListener('keydown',e=>{if($('dialog[open]')||e.altKey||e.ctrlKey||e.metaKey)return;if(e.key==='ArrowLeft')feature(spotlight.indexOf(films[current])-1);if(e.key==='ArrowRight')feature(spotlight.indexOf(films[current])+1)});
 $('#watch').onclick=()=>openFilm(current);
 async function copy(){
  const f=films[playing??current];const url=new URL(id(f),location.origin+location.pathname).href;
