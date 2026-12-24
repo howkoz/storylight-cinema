@@ -37,15 +37,29 @@ for(const d of document.querySelectorAll('dialog')){
 }
 films.forEach((f,i)=>{
  let bg=document.createElement('div');bg.className='sky';bg.setAttribute('aria-hidden','true');bg.innerHTML='<img src="'+poster(f)+'" alt="" style="transform:scaleX('+(f.flip?-1:1)+')">';stage.append(bg);
- let tile=document.createElement('button');tile.className='tile';tile.innerHTML='<span class="art"><img src="films/'+f.card+'" alt=""><span class="circle">'+triangle+'</span><time>'+duration(f)+'</time></span><h3>'+f.title+'</h3><small>Howard &amp; '+f.creator+'</small>';if(f.soon){tile.querySelector('time').textContent='Coming soon';tile.querySelector('.circle').remove();tile.onclick=()=>{feature(spotlight.indexOf(f));stage.scrollIntoView()}}else tile.onclick=()=>openFilm(i);$('.grid').append(tile);
+ let tile=document.createElement('button');tile.className='tile';tile.innerHTML='<span class="art"><img src="films/'+f.card+'" alt=""><span class="circle">'+triangle+'</span><time>'+duration(f)+'</time></span><h3>'+f.title+'</h3><small>Howard &amp; '+f.creator+'</small>';if(f.soon){tile.querySelector('time').textContent='Coming soon';tile.querySelector('.circle').remove();tile.onclick=()=>{feature(spotlight.indexOf(f));stage.scrollIntoView()}}else tile.onclick=()=>openFilm(i);
+ if(f.series){
+  const badge=document.createElement('span');
+  badge.className='episode';
+  badge.textContent='Episode '+pad(f.episode);
+  tile.querySelector('h3').before(badge);
+ }
+ $('#'+(f.series||'shorts')+' .grid').append(tile);
 });
-$('#count').textContent=films.length+' animated '+(films.length===1?'short':'shorts');
+$('#about-series').onclick=()=>$('#about').close();
 function feature(i){
  const n=spotlight.length,pos=(i+n)%n;const f=spotlight[pos];current=films.indexOf(f);
  document.querySelectorAll('.sky').forEach((bg,j)=>bg.classList.toggle('active',current===j));
  $('h1').innerHTML=f.title.replace(/ ([^ ]+)$/,' <i>$1</i>');
  $('#watch').innerHTML=f.soon?'Coming soon':triangle+'Watch film';$('#watch').disabled=!!f.soon;$('#copy').hidden=!!f.soon;$('#copy').style.display=f.soon?'none':'grid';$('.meta').innerHTML='<b>3D Animation</b><em></em>'+(f.soon?'Coming soon':duration(f))+'<em></em>'+f.year+'<em></em>'+f.creator;
  $('#desc').textContent=f.summary;
+ $('#label').textContent='Featured film';
+ if(f.series){
+  const seriesLink=document.createElement('a');
+  seriesLink.href='#'+f.series;
+  seriesLink.textContent=$('#series-title').textContent+' · Ep. '+pad(f.episode);
+  $('#label').replaceChildren(seriesLink);
+ }
  const bar=$('.number');bar.innerHTML='<span>'+pad(pos+1)+'</span>';
  spotlight.forEach((a,j)=>{const b=document.createElement('button');b.className='index'+(pos===j?' active':'');b.setAttribute('aria-label','Feature '+a.title);b.onclick=()=>feature(j);bar.append(b)});
  bar.insertAdjacentHTML('beforeend','<span>'+pad(films.length)+'</span>');
