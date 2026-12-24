@@ -3,8 +3,26 @@ const icon=(body,solid=false)=>'<svg aria-hidden="true" viewBox="0 0 24 24" clas
 const triangle=icon('<path d="M6 3.8Q6 2 7.6 3L21 11Q22.4 12 21 13L7.6 21Q6 22 6 20Z"/>',true);
 const link=icon('<path d="M9 15l6-6M8 10l-2 2a5 5 0 007 7l2-2M16 14l2-2a5 5 0 00-7-7l-2 2"/>');
 const closeIcon=icon('<path d="M6 6l12 12M6 18L18 6"/>');
-const spotlight=['my-first-snowflake','first-snow'].map(key=>films.find(f=>f.id===key)).filter(Boolean);
-spotlight.push(...films.filter(f=>!spotlight.includes(f)));
+const spotlight=[];
+let holiday,midnightTimer;
+function syncSpotlight(){
+ const now=new Date();
+ const eve=now.getFullYear()===2026 && now.getMonth()===11 && now.getDate()===31;
+ if(eve!==holiday){
+  holiday=eve;
+  const order=['my-first-snowflake','first-snow'];
+  if(eve)order.unshift('the-wishing-star');
+  spotlight.length=0;
+  spotlight.push(...order.map(key=>films.find(f=>f.id===key)).filter(Boolean));
+  spotlight.push(...films.filter(f=>!spotlight.includes(f)));
+  feature(0);
+ }
+ clearTimeout(midnightTimer);
+ const midnight=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
+ midnightTimer=setTimeout(syncSpotlight,midnight-now+100);
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncSpotlight()});
+addEventListener('pageshow',syncSpotlight);
 let current=0,playing=null,notice;
 const filmUrl=f=>'films/'+f.id+'.mp4'+(f.version?'?v='+encodeURIComponent(f.version):'');
 const poster=f=>'films/'+f.id+'.jpg';
@@ -53,4 +71,4 @@ async function copy(){
  try{await navigator.clipboard.writeText(url)}catch{prompt('Copy this film link',url);return}
  const n=dialog.open?$('#copied'):$('#notice');clearTimeout(notice);$('#notice').textContent='';n.textContent='Link copied for '+f.title;if(dialog.open)n.style.cssText='padding:12px 20px;color:#ffda96';notice=setTimeout(()=>{n.textContent='';n.style.cssText=''},2500)
 }
-$('#copy').onclick=$('.share').onclick=copy;feature(0);route();
+$('#copy').onclick=$('.share').onclick=copy;syncSpotlight();route();
