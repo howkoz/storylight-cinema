@@ -4,7 +4,7 @@ const triangle=icon('<path d="M6 3.8Q6 2 7.6 3L21 11Q22.4 12 21 13L7.6 21Q6 22 6
 const link=icon('<path d="M9 15l6-6M8 10l-2 2a5 5 0 007 7l2-2M16 14l2-2a5 5 0 00-7-7l-2 2"/>');
 const closeIcon=icon('<path d="M6 6l12 12M6 18L18 6"/>');
 let current=0,playing=null,notice;
-const filmUrl=f=>'films/'+f.id+'.mp4';
+const filmUrl=f=>'films/'+f.id+'.mp4'+(f.version?'?v='+encodeURIComponent(f.version):'');
 const poster=f=>'films/'+f.id+'.jpg';
 const id=f=>'#watch/'+f.id;
 const pad=x=>String(x).padStart(2,'0');
