@@ -4,22 +4,22 @@ const triangle=icon('<path d="M6 3.8Q6 2 7.6 3L21 11Q22.4 12 21 13L7.6 21Q6 22 6
 const link=icon('<path d="M9 15l6-6M8 10l-2 2a5 5 0 007 7l2-2M16 14l2-2a5 5 0 00-7-7l-2 2"/>');
 const closeIcon=icon('<path d="M6 6l12 12M6 18L18 6"/>');
 const spotlight=[];
-let holiday,midnightTimer;
+const eastern = new Intl.DateTimeFormat('sv-SE',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'});
+let featuredId,midnightTimer;
 function syncSpotlight(){
- const now=new Date();
- const eve=now.getFullYear()===2026 && now.getMonth()===11 && now.getDate()===31;
- if(eve!==holiday){
-  holiday=eve;
-  const order=['my-first-snowflake','first-snow'];
-  if(eve)order.unshift('the-wishing-star');
+ const now=new Date(), day=eastern.format(now);
+ const lead=day==='2026-12-31'?'the-wishing-star':
+  day>='2026-12-26'?'the-littlest-brave-heart':'my-first-snowflake';
+ if(lead!==featuredId){
+  featuredId=lead;
+  const order=[...new Set([lead,'my-first-snowflake','first-snow','the-littlest-brave-heart','the-wishing-star'])];
   spotlight.length=0;
   spotlight.push(...order.map(key=>films.find(f=>f.id===key)).filter(Boolean));
   spotlight.push(...films.filter(f=>!spotlight.includes(f)));
   feature(0);
  }
  clearTimeout(midnightTimer);
- const midnight=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
- midnightTimer=setTimeout(syncSpotlight,midnight-now+100);
+ midnightTimer=setTimeout(syncSpotlight,60100-(now.getSeconds()*1000+now.getMilliseconds()));
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncSpotlight()});
 addEventListener('pageshow',syncSpotlight);
