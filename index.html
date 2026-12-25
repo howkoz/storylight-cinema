@@ -33,6 +33,12 @@ dialog{width:min(94vw,1100px);background:#0e1625;border:1px solid #ffffff2b;colo
 @media(max-width:750px){#peggy-sue{padding:25px 0 32px}#label{letter-spacing:1px}#series-title{margin-bottom:22px}.episode{margin-top:12px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 @media(min-width:960px){#peggy-sue .grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+.youtube-links{display:flex;align-items:center;flex-wrap:wrap;gap:14px 24px;margin:-6px 0 26px;font-size:15px;font-weight:600}
+.youtube-links a{display:inline-flex;gap:9px;align-items:center;color:var(--gold);text-decoration:none}
+.youtube-links a:hover,.youtube-links a:focus-visible{text-decoration:underline;text-underline-offset:5px}
+.youtube-links svg{width:23px;height:17px;fill:currentColor}
+@media(max-width:750px){.youtube-links{font-size:14px;margin-bottom:20px}}
 </style></head>
 <body>
 <header><a class="brand" href="#stage"><img src="mark.svg" alt="">Storylight</a><nav><a href="#films">Films</a><button id="info">About</button></nav></header>
@@ -42,6 +48,10 @@ dialog{width:min(94vw,1100px);background:#0e1625;border:1px solid #ffffff2b;colo
 <section id="peggy-sue" aria-labelledby="series-title">
 <div class="eyebrow">A Storylight series</div>
 <h2 id="series-title">The Little Adventures of <i>Peggy Sue</i></h2>
+<div class="youtube-links">
+<a href="https://www.youtube.com/watch?v=IoqJUBRRGpM&amp;list=PLCFYZQvHX5VI" target="_blank" rel="noopener"><svg viewBox="0 0 24 18" aria-hidden="true"><path fill-rule="evenodd" d="M5 1H19Q23 1 23 5V13Q23 17 19 17H5Q1 17 1 13V5Q1 1 5 1M10 5V13L17 9Z"/></svg>Full episodes on YouTube</a>
+<a href="https://www.youtube.com/@PeggySueStories" target="_blank" rel="noopener">Visit @PeggySueStories &#8599;</a>
+</div>
 <div class="grid"></div>
 </section>
 <section id="shorts" aria-labelledby="shorts-title"><h2 id="shorts-title">Standalone films</h2><div class="grid"></div></section>
