@@ -8,15 +8,11 @@ const eastern = new Intl.DateTimeFormat('sv-SE',{timeZone:'America/New_York',yea
 let featuredId,midnightTimer;
 function syncSpotlight(){
  const now=new Date(), day=eastern.format(now);
- const lead=day==='2026-12-31'?'the-wishing-star':
-  day>='2026-12-26'?'the-littlest-brave-heart':'my-first-snowflake';
+ const lead=day==='2026-12-31'?'the-wishing-star':'the-second-knock';
  if(lead!==featuredId){
   featuredId=lead;
-  const order=[...new Set([lead,'my-first-snowflake','first-snow','the-littlest-brave-heart','the-wishing-star'])];
-  spotlight.length=0;
-  spotlight.push(...order.map(key=>films.find(f=>f.id===key)).filter(Boolean));
-  spotlight.push(...films.filter(f=>!spotlight.includes(f)));
-  feature(0);
+  spotlight.splice(0,spotlight.length,...films);
+  feature(Math.max(0,spotlight.findIndex(f=>f.id===lead)));
  }
  clearTimeout(midnightTimer);
  midnightTimer=setTimeout(syncSpotlight,60100-(now.getSeconds()*1000+now.getMilliseconds()));
@@ -57,7 +53,7 @@ function feature(i){
  if(f.series){
   const seriesLink=document.createElement('a');
   seriesLink.href='#'+f.series;
-  seriesLink.textContent=$('#series-title').textContent+' · Ep. '+pad(f.episode);
+  seriesLink.textContent=$('#series-title').textContent+' · S1 · Ep. '+pad(f.episode);
   $('#label').replaceChildren(seriesLink);
  }
  const bar=$('.number');bar.innerHTML='<span>'+pad(pos+1)+'</span>';
